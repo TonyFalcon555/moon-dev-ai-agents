@@ -13,7 +13,14 @@ app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, "static")), na
 
 @app.get("/", response_class=HTMLResponse)
 async def read_root(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request})
+    context = {
+        "request": request,
+        "api_docs_url": os.getenv("API_DOCS_URL", "http://localhost:8000"),
+        "dashboard_url": os.getenv("DASHBOARD_URL", "http://localhost:8002"),
+        "billing_url": os.getenv("BILLING_URL", "http://localhost:8011"),
+        "api_gateway_url": os.getenv("API_GATEWAY_URL", "http://localhost:8010"),
+    }
+    return templates.TemplateResponse("index.html", context)
 
 @app.get("/pricing", response_class=HTMLResponse)
 async def pricing(request: Request):

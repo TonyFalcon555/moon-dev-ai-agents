@@ -205,6 +205,9 @@ The RBI Agent needs API keys to function. Create a `.env` file in the root direc
 ```bash
 # Copy the example file
 cp .env.example .env
+
+# OR use the interactive setup script (Recommended)
+python scripts/setup_env.py
 ```
 
 **Required API Keys for RBI Agent:**

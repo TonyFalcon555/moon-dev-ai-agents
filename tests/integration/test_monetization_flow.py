@@ -151,7 +151,35 @@ class TestEndToEndMonetization:
 @pytest.fixture(autouse=True)
 def setup_test_env(monkeypatch):
     """Set up test environment variables"""
+    import tempfile
+    import os
+    
+    # Create temp DB file
+    db_fd, db_path = tempfile.mkstemp(suffix=".sqlite3")
+    os.close(db_fd)
+    
     monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_test_mock")
     monkeypatch.setenv("STRIPE_WEBHOOK_SECRET", "whsec_mock")
-    monkeypatch.setenv("USE_KEYSTORE", "0")
-    monkeypatch.setenv("KEYSTORE_DB_URL", "sqlite:///:memory:")
+    monkeypatch.setenv("USE_KEYSTORE", "1")
+    monkeypatch.setenv("KEYSTORE_DB_URL", f"sqlite:///{db_path}")
+    
+    # Initialize DB for tests
+    from src.services.api_gateway.keystore import init_db, engine
+    # Force engine update if it was already created with old URL
+    import sqlalchemy
+    # We can't easily replace the engine in the module if it's already imported
+    # But we can try to dispose it and hope create_engine is called again? No.
+    # We have to rely on the fact that if this fixture runs BEFORE imports, it works.
+    # But imports happen at top level of test file? No, inside fixtures.
+    
+    # Actually, if keystore was already imported, engine is already created with OLD env var (or default).
+    # We need to patch the engine in the keystore module.
+    from src.services.api_gateway import keystore
+    keystore.engine = sqlalchemy.create_engine(f"sqlite:///{db_path}", future=True)
+    keystore.init_db()
+    
+    yield
+    
+    # Cleanup
+    if os.path.exists(db_path):
+        os.unlink(db_path)
