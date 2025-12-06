@@ -62,24 +62,45 @@ Remember: Past performance doesn't guarantee future results!
 # }
 
 # New OpenAI presets using GPT-5 for all agents 🌙🚀
+# RESEARCH_CONFIG = {
+#     "type": "openai",
+#     "name": "gpt-5"
+# }
+# 
+# BACKTEST_CONFIG = {
+#     "type": "openai",
+#     "name": "gpt-5"
+# }
+# 
+# DEBUG_CONFIG = {
+#     "type": "openai",
+#     "name": "gpt-5"
+# }
+# 
+# PACKAGE_CONFIG = {
+#     "type": "openai",
+#     "name": "gpt-5"
+# }
+
+# Ollama Configuration (Local)
 RESEARCH_CONFIG = {
-    "type": "openai",
-    "name": "gpt-5"
+    "type": "ollama",
+    "name": "llama3.2"
 }
 
 BACKTEST_CONFIG = {
-    "type": "openai",
-    "name": "gpt-5"
+    "type": "ollama",
+    "name": "llama3.2"
 }
 
 DEBUG_CONFIG = {
-    "type": "openai",
-    "name": "gpt-5"
+    "type": "ollama",
+    "name": "llama3.2"
 }
 
 PACKAGE_CONFIG = {
-    "type": "openai",
-    "name": "gpt-5"
+    "type": "ollama",
+    "name": "llama3.2"
 }
 
 

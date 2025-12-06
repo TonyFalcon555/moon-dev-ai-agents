@@ -170,3 +170,6 @@ src/data/chat_agent/*.mov
 
 # Video Agent - Sora 2 generated videos
 src/data/video_agent/
+
+# Falcon Finance - User Data
+src/data/waitlist.txt

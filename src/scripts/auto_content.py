@@ -30,40 +30,33 @@ TOPICS = [
 def main():
     print("🚀 Starting Content Flywheel...")
     
-    while True:
-        # 1. Pick a topic
-        topic = random.choice(TOPICS)
-        print(f"\n💡 Selected Topic: {topic}")
+    print("🚀 Starting Content Flywheel (Single Run Mode)...")
+    
+    # 1. Pick a topic
+    topic = random.choice(TOPICS)
+    print(f"\n💡 Selected Topic: {topic}")
+    
+    # 2. Create Job
+    job = create_video_job(topic, resolution="720p", duration=8, aspect_ratio="9:16")
+    
+    if not job:
+        print("❌ Failed to create job. Check OPENAI_KEY and Sora access.")
+        return
         
-        # 2. Create Job
-        # Note: This requires OPENAI_KEY to be set in .env
-        job = create_video_job(topic, resolution="720p", duration=8, aspect_ratio="9:16")
-        
-        if not job:
-            print("❌ Failed to create job. Retrying in 60s...")
-            time.sleep(60)
-            continue
-            
-        # 3. Poll for completion
-        print(f"⏳ Generating video for job {job.job_id}...")
-        max_attempts = 60
-        attempts = 0
-        while attempts < max_attempts:
-            completed = poll_video_job(job)
-            if completed:
-                if job.status == "completed":
-                    print(f"✅ Video created: {job.video_path}")
-                    # Here you would add upload logic (YouTube API, TikTok API)
-                else:
-                    print(f"❌ Video generation failed: {job.error}")
-                break
-            time.sleep(10)
-            attempts += 1
-            
-        # 4. Wait for next cycle
-        # In production, this might be once every 4 hours
-        print("💤 Sleeping for 10 seconds before next video...")
+    # 3. Poll for completion
+    print(f"⏳ Generating video for job {job.job_id}...")
+    max_attempts = 60
+    attempts = 0
+    while attempts < max_attempts:
+        completed = poll_video_job(job)
+        if completed:
+            if job.status == "completed":
+                print(f"✅ Video created: {job.video_path}")
+            else:
+                print(f"❌ Video generation failed: {job.error}")
+            break
         time.sleep(10)
+        attempts += 1
 
 if __name__ == "__main__":
     main()

@@ -351,7 +351,14 @@
                         <li><i class="fas fa-check"></i> Basic Market Data</li>
                         <li><i class="fas fa-check"></i> Community Support</li>
                     </ul>
-                    <a href="http://localhost:8002" class="btn btn-outline">Start Free</a>
+                    <form id="waitlistForm" onsubmit="joinWaitlist(event)"
+                        style="display: flex; gap: 10px; justify-content: center; margin-top: 15px;">
+                        <input type="email" id="emailInput" placeholder="Enter your email" required
+                            style="padding: 12px 20px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: white; width: 60%;">
+                        <button type="submit" class="btn btn-primary"
+                            style="padding: 12px 25px; white-space: nowrap;">Join Beta</button>
+                    </form>
+                    <p id="waitlistMessage" style="margin-top: 10px; font-size: 0.9rem; height: 20px;"></p>
                 </div>
 
                 <!-- Pro Tier -->
@@ -405,6 +412,40 @@
             }, 500);
         }
 
+        async function joinWaitlist(event) {
+            event.preventDefault();
+            const email = document.getElementById('emailInput').value;
+            const msg = document.getElementById('waitlistMessage');
+            const btn = event.target.querySelector('button');
+
+            try {
+                btn.disabled = true;
+                btn.innerText = "Joining...";
+
+                const response = await fetch('/join-waitlist', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: email })
+                });
+
+                if (response.ok) {
+                    msg.style.color = '#4ade80'; // Green
+                    msg.innerText = "🎉 You're on the list! Watch your inbox.";
+                    event.target.reset();
+                } else {
+                    msg.style.color = '#f87171'; // Red
+                    msg.innerText = "Something went wrong. Please try again.";
+                }
+            } catch (error) {
+                console.error('Waitlist error:', error);
+                msg.style.color = '#f87171';
+                msg.innerText = "Network error. Please try again.";
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Join Beta";
+            }
+        }
+
         async function checkout(plan) {
             try {
                 // Use relative URL for production, or configure via environment
@@ -414,7 +455,7 @@
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({ 
+                    body: JSON.stringify({
                         plan: plan,
                         success_url: window.location.origin + '/?success=true',
                         cancel_url: window.location.origin + '/?canceled=true',

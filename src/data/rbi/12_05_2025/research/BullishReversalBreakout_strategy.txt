@@ -1,0 +1,29 @@
+STRATEGY_NAME: BullishReversalBreakout
+
+STRATEGY_DETAILS:
+BullishReversalBreakout is a trend-following strategy that focuses on identifying bullish divergence opportunities when prices break above the upper Keltner Channel, accompanied by expanded Bollinger Bands volatility.
+
+**Key Strategy Components:**
+
+1. **Keltner Channel:** The upper Keltner Channel acts as a key level of support for long positions.
+2. **Bullish Divergence:** A bullish divergence occurs when the price makes a new high while the momentum indicator (e.g., RSI, Stochastic) fails to make a corresponding high, indicating a potential reversal.
+3. **Expanded Bollinger Bands:** The strategy uses expanded Bollinger Bands to gauge volatility and increase the likelihood of a breakout above the upper Keltner Channel.
+
+**Entry/Exit Rules:**
+
+1. **Long Entry:** When prices break above the upper Keltner Channel and a bullish divergence occurs, enter long positions.
+2. **Long Exit:** Close all long positions when prices correct below the upper Keltner Channel.
+
+**Risk Management:**
+
+1. **Position Sizing:** Use a risk-reward ratio of at least 1:2 to limit potential losses.
+2. **Stop-Loss:** Set a stop-loss order below the lower Keltner Channel or at the previous low, depending on market conditions.
+3. **Take-Profit:** Set a take-profit target above the upper Keltner Channel or at the previous high, depending on market conditions.
+
+**Required Indicators:**
+
+1. **Keltner Channel:** A combination of a moving average and two standard deviations to calculate the channel boundaries.
+2. **Bollinger Bands:** An exponential moving average with two standard deviations to measure volatility.
+3. **RSI (or Stochastic):** A momentum indicator to identify bullish divergence opportunities.
+
+By combining these components, BullishReversalBreakout offers a simple yet effective trend-following strategy that leverages the power of Keltner Channels and Bollinger Bands to generate trading opportunities.
