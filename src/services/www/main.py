@@ -20,7 +20,10 @@ if not os.path.exists(DATA_DIR):
     print(f"DEBUG: Created DATA_DIR")
 
 templates = Jinja2Templates(directory=os.path.join(BASE_DIR, "templates"))
-app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, "static")), name="static")
+static_dir = os.path.join(BASE_DIR, "static")
+if not os.path.exists(static_dir):
+    os.makedirs(static_dir)
+app.mount("/static", StaticFiles(directory=static_dir), name="static")
 
 class WaitlistRequest(BaseModel):
     email: str
