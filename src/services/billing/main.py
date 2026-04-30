@@ -67,6 +67,8 @@ async def create_checkout_session(payload: dict):
             success_url=success_url,
             cancel_url=cancel_url,
             customer_email=customer_email,
+            metadata={"plan": plan, "price_id": price_id},
+            subscription_data={"metadata": {"plan": plan, "price_id": price_id}},
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Stripe error: {e.__class__.__name__}")
@@ -94,10 +96,12 @@ async def webhook(request: Request):
 
     if et == "checkout.session.completed":
         sub = data.get("subscription")
-        price_id = None
+        metadata = data.get("metadata") or {}
+        price_id = metadata.get("price_id")
+        plan = metadata.get("plan")
         customer_email = data.get("customer_email")
         try:
-            if sub:
+            if not price_id and sub:
                 s = stripe.Subscription.retrieve(sub)  # type: ignore[attr-defined]
                 items = s.get("items", {}).get("data", [])
                 if items:
@@ -105,12 +109,11 @@ async def webhook(request: Request):
         except Exception:
             price_id = None
 
-        plan = None
-        if price_id and price_id == os.getenv("PRICE_ID_PRO"):
+        if not plan and price_id and price_id == os.getenv("PRICE_ID_PRO"):
             plan = "pro"
-        elif price_id and price_id == os.getenv("PRICE_ID_TEAM"):
+        elif not plan and price_id and price_id == os.getenv("PRICE_ID_TEAM"):
             plan = "team"
-        elif price_id and price_id == os.getenv("PRICE_ID_ENTERPRISE"):
+        elif not plan and price_id and price_id == os.getenv("PRICE_ID_ENTERPRISE"):
             plan = "enterprise"
 
         if plan and add_key:

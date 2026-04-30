@@ -41,6 +41,7 @@ UPSTREAM_API_KEY = os.getenv("UPSTREAM_API_KEY")
 
 # Keystore configuration - set USE_KEYSTORE=1 in .env to enable database-backed key management
 KEYSTORE_ENABLED = os.getenv("USE_KEYSTORE", "0").lower() in ("1", "true", "yes")
+PRODUCTION_MODE = os.getenv("ENV", "").lower() in {"prod", "production"} or os.getenv("REQUIRE_PRODUCTION_SECRETS", "0").lower() in ("1", "true", "yes")
 
 # Optional usage store integration
 _US_OK = False
@@ -70,7 +71,10 @@ def _parse_keys(env_val: str | None) -> Dict[str, str]:
     return mapping
 
 
-API_KEYS: Dict[str, str] = _parse_keys(os.getenv("API_KEYS")) or {"demo-key": "free"}
+API_KEYS: Dict[str, str] = _parse_keys(os.getenv("API_KEYS"))
+ALLOW_DEMO_KEY = os.getenv("ALLOW_DEMO_KEY", "0").lower() in ("1", "true", "yes")
+if ALLOW_DEMO_KEY and not API_KEYS and not PRODUCTION_MODE:
+    API_KEYS = {"demo-key": "free"}
 
 PLAN_LIMITS: Dict[str, int] = {
     "free": 60,
@@ -127,8 +131,10 @@ app = FastAPI(title="Moon Dev API Gateway")
 
 # CORS configuration - use ALLOWED_ORIGINS env var in production
 # Example: ALLOWED_ORIGINS=https://falconfinance.io,https://app.falconfinance.io
-ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "*").split(",")
+ALLOWED_ORIGINS = [origin.strip() for origin in os.getenv("ALLOWED_ORIGINS", "*").split(",") if origin.strip()]
 if ALLOWED_ORIGINS == ["*"]:
+    if PRODUCTION_MODE:
+        raise RuntimeError("ALLOWED_ORIGINS must be set in production")
     # Development mode - allow all origins
     logging.warning("⚠️ CORS: Allowing all origins (set ALLOWED_ORIGINS in production)")
 
@@ -149,6 +155,10 @@ def _startup():
         pass
     if KEYSTORE_ENABLED and _KS_OK:
         init_db()
+    if PRODUCTION_MODE and not KEYSTORE_ENABLED and not API_KEYS:
+        raise RuntimeError("Production API Gateway requires USE_KEYSTORE=1 or API_KEYS")
+    if PRODUCTION_MODE and ALLOW_DEMO_KEY:
+        raise RuntimeError("ALLOW_DEMO_KEY must not be enabled in production")
     if _US_OK:
         init_usage_db()
     global metrics
@@ -199,6 +209,9 @@ def health() -> JSONResponse:
         "status": "ok",
         "time": datetime.now(timezone.utc).isoformat(),
         "upstream": UPSTREAM,
+        "mode": "keystore" if (KEYSTORE_ENABLED and _KS_OK) else "env_keys",
+        "production_mode": PRODUCTION_MODE,
+        "demo_key_enabled": ALLOW_DEMO_KEY,
     })
 
 
