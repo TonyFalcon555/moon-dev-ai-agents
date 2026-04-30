@@ -22,6 +22,7 @@ try:
     import redis
     REDIS_AVAILABLE = True
 except ImportError:
+    redis = None
     REDIS_AVAILABLE = False
     logger.warning("Redis not installed. Using in-memory rate limiting.")
 

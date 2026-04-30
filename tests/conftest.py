@@ -3,8 +3,8 @@ import os
 import sys
 from unittest.mock import MagicMock
 
-# Add src to path so we can import modules
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../src')))
+# Add repo root to path so tests can import the src package.
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 @pytest.fixture
 def mock_stripe(mocker):
@@ -28,7 +28,7 @@ def sample_market_data():
     import pandas as pd
     import numpy as np
     
-    dates = pd.date_range(start='2024-01-01', periods=100, freq='1H')
+    dates = pd.date_range(start='2024-01-01', periods=100, freq='1h')
     df = pd.DataFrame({
         'open': np.random.randn(100) + 100,
         'high': np.random.randn(100) + 105,
