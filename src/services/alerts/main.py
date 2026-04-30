@@ -29,6 +29,7 @@ from src.agents.api import MoonDevAPI
 
 # Keystore integration (Required for DB access)
 try:
+    from src.services.api_gateway import keystore
     from src.services.api_gateway.keystore import get_plan_for_key, engine, alerts_table, init_db
     _KS_OK = True
 except Exception:
@@ -286,7 +287,7 @@ def _run_all_alerts() -> None:
         return
 
     # Fetch all alerts from DB
-    with engine.connect() as conn:
+    with keystore.engine.connect() as conn:
         stmt = select(alerts_table)
         rows = conn.execute(stmt).fetchall()
 
@@ -307,7 +308,7 @@ def _run_all_alerts() -> None:
             
             if new_state:
                 # Update state in DB
-                with engine.connect() as conn:
+                with keystore.engine.connect() as conn:
                     upd = update(alerts_table).where(alerts_table.c.id == alert_id).values(state=new_state)
                     conn.execute(upd)
                     conn.commit()
@@ -344,7 +345,8 @@ def _shutdown() -> None:
 def health() -> JSONResponse:
     count = 0
     if _KS_OK:
-        with engine.connect() as conn:
+        init_db()
+        with keystore.engine.connect() as conn:
             count = conn.execute(select(alerts_table)).rowcount
             
     return JSONResponse({
@@ -371,7 +373,7 @@ async def create_alert(alert: AlertCreate, request: Request) -> AlertOut:
     }
     max_alerts = per_plan_limits.get(plan, per_plan_limits["free"])
 
-    with engine.connect() as conn:
+    with keystore.engine.connect() as conn:
         rows = conn.execute(
             select(alerts_table).where(alerts_table.c.owner_hash == owner_hash)
         ).fetchall()
@@ -412,7 +414,7 @@ async def list_alerts(request: Request) -> List[AlertOut]:
     if not _KS_OK:
         raise HTTPException(status_code=503, detail="Database unavailable")
 
-    with engine.connect() as conn:
+    with keystore.engine.connect() as conn:
         stmt = select(alerts_table).where(alerts_table.c.owner_hash == owner_hash)
         rows = conn.execute(stmt).fetchall()
 
@@ -440,7 +442,7 @@ async def delete_alert(alert_id: str, request: Request) -> JSONResponse:
     if not _KS_OK:
         raise HTTPException(status_code=503, detail="Database unavailable")
 
-    with engine.connect() as conn:
+    with keystore.engine.connect() as conn:
         # Check ownership
         stmt = select(alerts_table).where(
             alerts_table.c.id == alert_id,
